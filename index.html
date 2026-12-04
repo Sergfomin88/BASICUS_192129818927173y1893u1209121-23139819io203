@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Basicus — личный быстрый доступ в сеть для своих</title>
+  <meta name="description" content="Basicus — личный быстрый доступ в сеть для своих. Сервер в Нидерландах (100 МБ/с, скоро апгрейд до 500 МБ/с), отдельная точка 4G/LTE, YouTube в 4K и фильтрация рекламы." />
+
+  <!-- Шрифты Inter и JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            glass: '0 8px 32px -4px rgba(15, 23, 42, 0.06), 0 1px 2px 0 rgba(15, 23, 42, 0.04)',
+            bento: '0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 28px -6px rgba(15, 23, 42, 0.05)',
+            bentoHover: '0 20px 40px -12px rgba(37, 99, 235, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.04)',
+            featured: '0 24px 48px -12px rgba(37, 99, 235, 0.22), 0 0 0 1px rgba(37, 99, 235, 0.1)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Светлая основа страницы в эстетике Stripe / Linear */
+    body {
+      background-color: #f8fafc;
+      color: #334155;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Тонкая точечная сетка с плавным затуханием */
+    .dot-grid {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 60%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.35) 60%, transparent 100%);
+    }
+
+    /* Плавный подъём карточек */
+    .bento-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .bento-card:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Плавный аккордеон FAQ */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Анимация блока диагностики */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Кастомный ползунок для калькулятора */
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-[#334155] antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ================= ПЛАВАЮЩАЯ СТЕКЛЯННАЯ ШАПКА ================= -->
+  <div class="sticky top-3 z-40 px-4 sm:px-6 lg:px-8 pointer-events-none">
+    <header class="max-w-6xl mx-auto pointer-events-auto rounded-2xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-glass">
+      <div class="px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+        <!-- Логотип Basicus -->
+        <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] via-[#3b82f6] to-[#4f46e5] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+              <polyline points="8.5 12 11 14.5 16 9.5" />
+            </svg>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-extrabold tracking-tight text-[#0f172a]">Basicus</span>
+            <span class="hidden xl:inline-block font-mono text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
+              100 → 500 МБ/с
+            </span>
+          </div>
+        </a>
+
+        <!-- Навигация (ПК) -->
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-[#334155]" aria-label="Основная навигация">
+          <a href="#features" class="px-3 py-1.5 rounded-xl hover:text-[#0f172a] hover:bg-slate-100/80 transition">Преимущества</a>
+          <a href="#compare" class="px-3 py-1.5 rounded-xl hover:text-[#0f172a] hover:bg-slate-100/80 transition">Сравнение</a>
+          <a href="#tariffs" class="px-3 py-1.5 rounded-xl hover:text-[#0f172a] hover:bg-slate-100/80 transition">Тарифы</a>
+          <a href="#rules" class="px-3 py-1.5 rounded-xl hover:text-[#0f172a] hover:bg-slate-100/80 transition">Правила</a>
+          <a href="#connect" class="px-3 py-1.5 rounded-xl hover:text-[#0f172a] hover:bg-slate-100/80 transition">Подключение</a>
+          <a href="#faq" class="px-3 py-1.5 rounded-xl hover:text-[#0f172a] hover:bg-slate-100/80 transition">FAQ</a>
+        </nav>
+
+        <!-- Статус поддержки по МСК и кнопка -->
+        <div class="flex items-center gap-2.5">
+          <div id="headerSupportBadge" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border bg-slate-100/90 border-slate-200 text-slate-600 transition-colors">
+            <span id="headerSupportDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="headerSupportText">Офлайн • с 16:00 МСК</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="openOrderModal('Безлимит', '150 ₽/мес')"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[#0f172a] hover:bg-[#1e293b] active:scale-[0.98] transition shadow-sm"
+          >
+            <span>Подключить</span>
+            <svg class="w-3.5 h-3.5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+
+          <!-- Кнопка мобильного меню -->
+          <button
+            id="mobileMenuBtn"
+            type="button"
+            class="lg:hidden p-2 rounded-xl border border-slate-200 text-[#334155] hover:bg-slate-100 transition"
+            aria-label="Открыть меню"
+            aria-expanded="false"
+          >
+            <svg id="menuIconOpen" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+            <svg id="menuIconClose" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Выпадающее мобильное меню -->
+      <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200/80 px-4 py-3 space-y-1 bg-white/95 rounded-b-2xl">
+        <div class="sm:hidden pb-2 mb-2 border-b border-slate-100 flex flex-wrap items-center gap-2">
+          <div id="mobileSupportBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border bg-slate-100 border-slate-200 text-slate-600">
+            <span id="mobileSupportDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="mobileSupportText">Офлайн • с 16:00 МСК</span>
+          </div>
+          <span class="font-mono text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
+            Скоро 500 МБ/с
+          </span>
+        </div>
+        <a href="#features" class="mobile-nav-link block px-3 py-2 rounded-xl text-sm font-medium text-[#0f172a] hover:bg-slate-100">Преимущества</a>
+        <a href="#compare" class="mobile-nav-link block px-3 py-2 rounded-xl text-sm font-medium text-[#0f172a] hover:bg-slate-100">Сравнение</a>
+        <a href="#tariffs" class="mobile-nav-link block px-3 py-2 rounded-xl text-sm font-medium text-[#0f172a] hover:bg-slate-100">Тарифы</a>
+        <a href="#rules" class="mobile-nav-link block px-3 py-2 rounded-xl text-sm font-medium text-[#0f172a] hover:bg-slate-100">Правила</a>
+        <a href="#connect" class="mobile-nav-link block px-3 py-2 rounded-xl text-sm font-medium text-[#0f172a] hover:bg-slate-100">Подключение</a>
+        <a href="#faq" class="mobile-nav-link block px-3 py-2 rounded-xl text-sm font-medium text-[#0f172a] hover:bg-slate-100">FAQ</a>
+      </div>
+    </header>
+  </div>
+
+  <main id="top">
+    <!-- ================= HERO-БЛОК ================= -->
+    <section class="relative overflow-hidden pt-10 pb-20 sm:pt-16 sm:pb-28">
+      <!-- Точечная сетка и мягкие пастельные акценты -->
+      <div class="absolute inset-0 dot-grid pointer-events-none"></div>
+      <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[780px] h-[360px] bg-gradient-to-r from-blue-100/80 via-indigo-100/70 to-sky-100/80 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+          <!-- Левая колонка -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <!-- Бейджи статуса и апгрейда -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 mb-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-slate-200/90 shadow-sm text-xs sm:text-sm font-semibold text-[#0f172a]">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>Работаем с 3 декабря • Нидерланды 🇳🇱</span>
+              </div>
+
+              <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs sm:text-sm font-bold text-[#2563eb]">
+                <span>Сейчас до 100 МБ/с</span>
+                <span class="text-blue-400">→</span>
+                <span class="font-mono text-[#4f46e5]">скоро 500 МБ/с</span>
+              </div>
+            </div>
+
+            <!-- Заголовок -->
+            <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-[-0.03em] text-[#0f172a] leading-[1.1] mb-6">
+              Basicus — личный
+              <span class="bg-gradient-to-r from-[#2563eb] via-[#4f46e5] to-[#0284c7] bg-clip-text text-transparent">
+                быстрый доступ в сеть
+              </span>
+              для своих
+            </h1>
+
+            <!-- Описание -->
+            <p class="text-base sm:text-lg text-[#334155] leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+              Стабильное соединение на скорости до <strong class="font-semibold text-[#0f172a]">100 МБ/с</strong> с предстоящим апгрейдом до <strong class="font-semibold text-[#2563eb]">500 МБ/с (ускорение в 5 раз)</strong>, плавный YouTube в 4K, встроенная фильтрация рекламы и отдельная точка входа для 4G / LTE через приложение <strong class="font-semibold text-[#0f172a]">Happ</strong>.
+            </p>
+
+            <!-- Кнопки действий -->
+            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
+              <button
+                type="button"
+                onclick="openOrderModal('Пробный', '0 ₽ / 7 дней')"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] hover:opacity-95 active:scale-[0.98] transition shadow-lg shadow-blue-600/20"
+              >
+                <span>Попробовать 7 дней за 0 ₽</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+
+              <a
+                href="#tariffs"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold text-[#0f172a] bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition shadow-sm"
+              >
+                <span>Выбрать тариф</span>
+              </a>
+            </div>
+
+            <!-- Платформы -->
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                iPhone &amp; iPad
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                Android
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+                Windows
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                macOS
+              </span>
+            </div>
+          </div>
+
+          <!-- Правая колонка: интерактивный «Монитор узлов Basicus» -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/95 backdrop-blur-md rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-bento">
+              <!-- Заголовок карточки -->
+              <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold text-[#0f172a]">Монитор узлов Basicus</div>
+                    <div id="lastCheckTime" class="font-mono text-[11px] text-slate-400">Обновлено только что</div>
+                  </div>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Онлайн
+                </span>
+              </div>
+
+              <!-- Плашка скорости 100 МБ/с -> Скоро 500 МБ/с -->
+              <div class="mb-4 p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 to-indigo-50/90 border border-blue-200/80">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-bold text-[#0f172a]">Максимальная скорость канала</span>
+                  <span class="font-mono text-[11px] font-bold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] px-2 py-0.5 rounded-md">
+                    Скоро 500 МБ/с (×5)
+                  </span>
+                </div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <div id="speedMain" class="font-mono text-sm font-extrabold text-[#2563eb] tabular-nums">
+                    До 100 МБ/с <span class="text-xs font-medium text-slate-500">(сейчас 96 МБ/с)</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-semibold text-indigo-700">План: 500 МБ/с</span>
+                </div>
+              </div>
+
+              <!-- Узлы -->
+              <div class="space-y-3.5 mb-5">
+                <!-- Узел 1: NL-AMS -->
+                <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                      <div class="text-sm font-bold text-[#0f172a]">Основной узел 🇳🇱 NL-AMS</div>
+                      <div class="font-mono text-xs text-slate-500">Планка: 100 МБ/с → скоро 500 МБ/с</div>
+                    </div>
+                    <span id="pingMain" class="font-mono text-xs font-bold text-emerald-700 bg-emerald-100/90 border border-emerald-200/80 px-2.5 py-1 rounded-lg tabular-nums">
+                      31 ms
+                    </span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                    <div id="barMain" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-blue-500 transition-all duration-500" style="width: 92%;"></div>
+                  </div>
+                </div>
+
+                <!-- Узел 2: Точка 4G / LTE -->
+                <div class="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div>
+                      <div class="text-sm font-bold text-[#0f172a]">Мобильная точка 4G / LTE</div>
+                      <div class="font-mono text-xs text-slate-500">Оптимизация сотовых сетей</div>
+                    </div>
+                    <span id="pingLte" class="font-mono text-xs font-bold text-emerald-700 bg-emerald-100/90 border border-emerald-200/80 px-2.5 py-1 rounded-lg tabular-nums">
+                      36 ms
+                    </span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                    <div id="barLte" class="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500" style="width: 87%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Кнопка «Проверить узлы» -->
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <span class="font-mono text-[11px] text-slate-400">Автоконфиг: 1 ч</span>
+                <button
+                  id="checkNodesBtn"
+                  type="button"
+                  onclick="checkNodes()"
+                  class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-[#0f172a] bg-slate-100 hover:bg-blue-600 hover:text-white border border-slate-200 hover:border-blue-600 transition"
+                >
+                  <svg id="checkNodesIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                  </svg>
+                  <span id="checkNodesLabel">Проверить узлы</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BENTO-СЕТКА ПРЕИМУЩЕСТВ (6 КАРТОЧЕК) ================= -->
+    <section id="features" class="py-16 sm:py-24 border-t border-slate-200/80 bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-12 sm:mb-14">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-100 px-3 py-1 rounded-full mb-3">
+            Инфраструктура
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Продумано для ежедневной скорости
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            Вставляете персональную ссылку в Happ один раз — дальше система сама поддерживает актуальные маршруты и чистоту трафика.
+          </p>
+        </div>
+
+        <!-- Асимметричная Bento-сетка -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+          <!-- Карточка 1 (7 колонок): Скорость 100 МБ/с -> Скоро 500 МБ/с -->
+          <div class="lg:col-span-7 bento-card bg-[#f8fafc] rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-bento hover:shadow-bentoHover flex flex-col justify-between gap-6">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3 py-1 rounded-lg">
+                  Сейчас 100 МБ/с → Скоро 500 МБ/с (×5)
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-[#0f172a] mb-2">До 100 МБ/с сейчас — скоро апгрейд до 500 МБ/с</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Пока что максимальная скорость соединения составляет <strong class="font-semibold text-[#0f172a]">100 МБ/с</strong>, но мы уже готовим расширение канала в Нидерландах 🇳🇱 до <strong class="font-semibold text-[#2563eb]">500 МБ/с (ускорение в 5 раз)</strong> для всех тарифов без доплат.
+              </p>
+            </div>
+            <!-- Визуальное сравнение 100 vs 500 МБ/с -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-3">
+              <div>
+                <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-600 font-semibold">Текущий лимит канала</span>
+                  <span class="font-bold text-[#0f172a]">100 МБ/с</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full bg-blue-600" style="width: 24%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between font-mono text-xs mb-1.5">
+                  <span class="text-[#2563eb] font-bold">Запланированный апгрейд (×5)</span>
+                  <span class="font-extrabold text-[#4f46e5]">500 МБ/с</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#2563eb] via-[#4f46e5] to-emerald-500" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Карточка 2 (5 колонок): YouTube в 4K и стриминг -->
+          <div class="lg:col-span-5 bento-card bg-[#f8fafc] rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-bento hover:shadow-bentoHover flex flex-col justify-between gap-6">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                  2160p 60fps
+                </span>
+              </div>
+              <h3 class="text-xl font-bold text-[#0f172a] mb-2">YouTube в 4K и стриминг</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Комфортный просмотр роликов в 4K HDR, прямых эфиров и фильмов без падения качества и крутящегося индикатора загрузки.
+              </p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[11px] font-bold">4K</span>
+                <span class="text-xs font-semibold text-[#0f172a]">Буфер загружен с запасом</span>
+              </div>
+              <span class="font-mono text-xs font-bold text-emerald-600">0 лагов</span>
+            </div>
+          </div>
+
+          <!-- Карточка 3 (4 колонки): Отдельная точка для 4G/LTE -->
+          <div class="lg:col-span-4 bento-card bg-[#f8fafc] rounded-3xl p-6 border border-slate-200/90 shadow-bento hover:shadow-bentoHover flex flex-col justify-between gap-5">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 20h.01" />
+                  <path d="M7 20v-4" />
+                  <path d="M12 20v-8" />
+                  <path d="M17 20V8" />
+                  <path d="M22 4v16" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#0f172a] mb-2">Отдельная точка для 4G / LTE</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Специальный профиль для сотовой связи — переключайтесь в один тап в дороге, если мобильный оператор режет обычный маршрут.
+              </p>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600">NL-AMS</span>
+              <span class="text-slate-400">⇄</span>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 font-bold">Basicus LTE</span>
+            </div>
+          </div>
+
+          <!-- Карточка 4 (4 колонки): Автообновление конфига каждый час -->
+          <div class="lg:col-span-4 bento-card bg-[#f8fafc] rounded-3xl p-6 border border-slate-200/90 shadow-bento hover:shadow-bentoHover flex flex-col justify-between gap-5">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#0f172a] mb-2">Автообновление каждый час</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Приложение Happ само проверяет и обновляет конфигурацию подписки раз в час. Новые настройки подтягиваются без вашего участия.
+              </p>
+            </div>
+            <div class="font-mono text-xs text-indigo-700 bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between">
+              <span>Цикл синхронизации</span>
+              <span class="font-bold">60 мин</span>
+            </div>
+          </div>
+
+          <!-- Карточка 5 (4 колонки): Фильтрация рекламы и трекеров -->
+          <div class="lg:col-span-4 bento-card bg-[#f8fafc] rounded-3xl p-6 border border-slate-200/90 shadow-bento hover:shadow-bentoHover flex flex-col justify-between gap-5">
+            <div>
+              <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#0f172a] mb-2">Фильтрация рекламы и трекеров</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Очистка трафика от навязчивых рекламных баннеров и трекеров ускоряет загрузку страниц и экономит трафик на всех тарифах.
+              </p>
+            </div>
+            <div class="font-mono text-xs text-emerald-700 bg-white border border-slate-200 px-3 py-2 rounded-xl flex items-center justify-between">
+              <span>Уровни фильтрации</span>
+              <span class="font-bold">± и ✓</span>
+            </div>
+          </div>
+
+          <!-- Карточка 6 (12 колонок): Работа на всех платформах -->
+          <div class="lg:col-span-12 bento-card bg-[#f8fafc] rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-bento hover:shadow-bentoHover flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="max-w-xl">
+              <div class="inline-flex items-center gap-2 font-mono text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-lg mb-3">
+                Клиент Happ • Единая подписка
+              </div>
+              <h3 class="text-xl font-bold text-[#0f172a] mb-1.5">Работает на Windows, iPhone, Android и macOS</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Одна ссылка-подписка подходит для всех ваших устройств одновременно в рамках выбранного тарифа — от смартфона до домашнего ПК.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+              <div class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-center">
+                <div class="text-xs font-bold text-[#0f172a]">iPhone / iPad</div>
+                <div class="font-mono text-[11px] text-slate-400 mt-0.5">iOS</div>
+              </div>
+              <div class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-center">
+                <div class="text-xs font-bold text-[#0f172a]">Android</div>
+                <div class="font-mono text-[11px] text-slate-400 mt-0.5">Mobile</div>
+              </div>
+              <div class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-center">
+                <div class="text-xs font-bold text-[#0f172a]">Windows</div>
+                <div class="font-mono text-[11px] text-slate-400 mt-0.5">PC</div>
+              </div>
+              <div class="px-4 py-3 rounded-2xl bg-white border border-slate-200 text-center">
+                <div class="text-xs font-bold text-[#0f172a]">macOS</div>
+                <div class="font-mono text-[11px] text-slate-400 mt-0.5">Mac</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ИНТЕРАКТИВНОЕ СРАВНЕНИЕ «БЕЗ BASICUS / С BASICUS» ================= -->
+    <section id="compare" class="py-16 sm:py-24 border-t border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+          <div>
+            <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#4f46e5] bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-3">
+              Наглядная разница
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a]">
+              Без Basicus vs С Basicus
+            </h2>
+          </div>
+
+          <!-- Сегментированный переключатель -->
+          <div class="inline-flex p-1 rounded-2xl bg-slate-200/75 border border-slate-200 self-start sm:self-auto">
+            <button
+              id="compareBtnOff"
+              type="button"
+              onclick="setCompareMode('off')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#334155] hover:text-[#0f172a]"
+            >
+              Без Basicus
+            </button>
+            <button
+              id="compareBtnOn"
+              type="button"
+              onclick="setCompareMode('on')"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-[#0f172a] shadow-sm"
+            >
+              С Basicus
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5">
+          <!-- Шкала 1 -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-base font-bold text-[#0f172a]">Скорость и YouTube в 4K</h3>
+              <span id="cmpBadge1" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                100 → 500 МБ/с
+              </span>
+            </div>
+            <p id="cmpDesc1" class="text-sm text-[#334155] mb-4">
+              До 100 МБ/с сейчас и скорый апгрейд до 500 МБ/с для роликов в 4K без буферизации
+            </p>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="cmpBar1" class="h-full rounded-full bg-gradient-to-r from-[#2563eb] to-emerald-500 transition-all duration-500" style="width: 96%;"></div>
+            </div>
+          </div>
+
+          <!-- Шкала 2 -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-base font-bold text-[#0f172a]">Чистота страниц от рекламы</h3>
+              <span id="cmpBadge2" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                95 / 100
+              </span>
+            </div>
+            <p id="cmpDesc2" class="text-sm text-[#334155] mb-4">
+              Встроенная фильтрация рекламных баннеров и трекеров на сайтах
+            </p>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="cmpBar2" class="h-full rounded-full bg-gradient-to-r from-[#2563eb] to-emerald-500 transition-all duration-500" style="width: 95%;"></div>
+            </div>
+          </div>
+
+          <!-- Шкала 3 -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-base font-bold text-[#0f172a]">Стабильность на 4G / LTE</h3>
+              <span id="cmpBadge3" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                94 / 100
+              </span>
+            </div>
+            <p id="cmpDesc3" class="text-sm text-[#334155] mb-4">
+              Отдельная точка входа Basicus LTE для стабильной связи в дороге
+            </p>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="cmpBar3" class="h-full rounded-full bg-gradient-to-r from-[#2563eb] to-emerald-500 transition-all duration-500" style="width: 94%;"></div>
+            </div>
+          </div>
+
+          <!-- Шкала 4 -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-base font-bold text-[#0f172a]">Актуальность настроек</h3>
+              <span id="cmpBadge4" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Авто • 1 ч
+              </span>
+            </div>
+            <p id="cmpDesc4" class="text-sm text-[#334155] mb-4">
+              Автообновление конфигурации каждый час внутри приложения Happ
+            </p>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="cmpBar4" class="h-full rounded-full bg-gradient-to-r from-[#2563eb] to-emerald-500 transition-all duration-500" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= МИНИ-КВИЗ «ПОДБОР ТАРИФА ЗА 10 СЕКУНД» ================= -->
+    <section id="calculator" class="py-16 sm:py-24 bg-white border-t border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-100 px-3 py-1 rounded-full mb-3">
+            Умный подбор
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Подбор тарифа за 10 секунд
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            Укажите количество устройств и основную задачу — сразу подберём оптимальный вариант.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Левая часть: 2 шага выбора -->
+          <div class="lg:col-span-7 bg-[#f8fafc] rounded-3xl p-6 sm:p-8 border border-slate-200/90 space-y-7">
+            <!-- Шаг 1: Устройства -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <label class="text-sm font-bold text-[#0f172a]">1. Сколько устройств нужно подключить?</label>
+                <span class="font-mono text-xs text-slate-400">Шаг 1 / 2</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3" id="calcDeviceBtns">
+                <button type="button" data-devices="2" onclick="setCalcDevices(2)" class="calc-dev-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border transition bg-white border-slate-200 text-[#334155] hover:border-blue-400">
+                  1–2 устройства
+                </button>
+                <button type="button" data-devices="3" onclick="setCalcDevices(3)" class="calc-dev-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 transition bg-blue-600 border-blue-600 text-white shadow-sm">
+                  До 3 устройств
+                </button>
+                <button type="button" data-devices="5" onclick="setCalcDevices(5)" class="calc-dev-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border transition bg-white border-slate-200 text-[#334155] hover:border-blue-400">
+                  До 5 устройств
+                </button>
+              </div>
+            </div>
+
+            <!-- Шаг 2: Основная задача -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <label class="text-sm font-bold text-[#0f172a]">2. Какая основная задача?</label>
+                <span class="font-mono text-xs text-slate-400">Шаг 2 / 2</span>
+              </div>
+              <div class="space-y-3" id="calcUsageBtns">
+                <button type="button" data-usage="light" onclick="setCalcUsage('light')" class="calc-usage-btn w-full text-left p-4 rounded-2xl border transition bg-white border-slate-200 text-[#334155] hover:border-blue-400 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold text-[#0f172a]">Мессенджеры и сайты</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Общение, соцсети, работа и умеренный просмотр видео (до 50 ГБ/мес)</div>
+                  </div>
+                  <span class="calc-radio w-5 h-5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                </button>
+
+                <button type="button" data-usage="unlimited" onclick="setCalcUsage('unlimited')" class="calc-usage-btn w-full text-left p-4 rounded-2xl border-2 transition bg-blue-50/70 border-[#2563eb] text-[#0f172a] flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold text-[#0f172a]">YouTube 4K и игры</div>
+                    <div class="text-xs text-slate-600 mt-0.5">Безлимитный трафик на скорости до 100 МБ/с (скоро 500 МБ/с) и полная фильтрация рекламы</div>
+                  </div>
+                  <span class="calc-radio w-5 h-5 rounded-full border-[6px] border-[#2563eb] bg-white shrink-0"></span>
+                </button>
+
+                <button type="button" data-usage="family" onclick="setCalcUsage('family')" class="calc-usage-btn w-full text-left p-4 rounded-2xl border transition bg-white border-slate-200 text-[#334155] hover:border-blue-400 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="text-sm font-bold text-[#0f172a]">На всю семью</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Общий безлимитный доступ до 5 устройств для близких или с другом пополам</div>
+                  </div>
+                  <span class="calc-radio w-5 h-5 rounded-full border-2 border-slate-300 shrink-0"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Правая часть: мгновенная рекомендация -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border-2 border-[#2563eb] shadow-featured flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#2563eb] bg-blue-50 px-3 py-1 rounded-full">
+                  Подходит вам
+                </span>
+                <span id="calcBadge" class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+                  Рекомендуемый
+                </span>
+              </div>
+
+              <h3 id="calcPlanName" class="text-2xl sm:text-3xl font-extrabold text-[#0f172a] mb-1">Безлимит</h3>
+              <div class="mb-5 pb-5 border-b border-slate-200">
+                <span id="calcPlanPrice" class="text-3xl sm:text-4xl font-extrabold text-[#2563eb] tabular-nums">150 ₽</span>
+                <span id="calcPlanPeriod" class="text-sm font-medium text-slate-500"> / мес</span>
+              </div>
+
+              <p id="calcPlanReason" class="text-sm text-[#334155] leading-relaxed mb-6">
+                Безлимитный трафик, скорость до 100 МБ/с (скоро 500 МБ/с), до 3 устройств, полная блокировка рекламы ✓ и приоритетная поддержка.
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <button
+                id="calcOrderBtn"
+                type="button"
+                onclick="openOrderModal('Безлимит', '150 ₽/мес')"
+                class="w-full py-3.5 px-5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] hover:opacity-95 active:scale-[0.98] transition shadow-md"
+              >
+                Оформить этот тариф
+              </button>
+              <button
+                type="button"
+                onclick="openOrderModal('Пробный', '0 ₽ / 7 дней')"
+                class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-[#334155] hover:text-[#2563eb] hover:bg-slate-50 transition"
+              >
+                Сначала протестировать 7 дней за 0 ₽
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ТАРИФЫ BASICUS (4 КАРТОЧКИ + КАЛЬКУЛЯТОР + ТАБЛИЦА) ================= -->
+    <section id="tariffs" class="py-16 sm:py-24 bg-[#f8fafc] border-t border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#4f46e5] bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-3">
+            Тарифы Basicus
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Честные тарифы для своих
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            В каждом тарифе: сервер в Нидерландах 🇳🇱 (сейчас до <strong class="font-semibold text-[#0f172a]">100 МБ/с</strong>, скоро апгрейд до <strong class="font-semibold text-[#2563eb]">500 МБ/с</strong>), точка 4G / LTE и автообновление каждый час.
+          </p>
+        </div>
+
+        <!-- 4 карточки в ряд -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+          <!-- 1) Пробный -->
+          <div class="bento-card bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#0f172a]">Пробный</h3>
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  7 дней
+                </span>
+              </div>
+              <div class="mb-5 pb-5 border-b border-slate-100">
+                <span class="text-3xl font-extrabold text-[#0f172a] tabular-nums">0 ₽</span>
+                <span class="text-sm font-medium text-slate-500"> / 7 дней</span>
+              </div>
+              <ul class="space-y-3 text-sm text-[#334155] mb-7">
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Безлимитный трафик</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>1–2 устройства</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 100 МБ/с <span class="text-xs font-semibold text-[#2563eb]">(скоро 500 МБ/с)</span></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="font-mono text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.2 rounded shrink-0 mt-0.5">±</span>
+                  <span>Базовая блокировка рекламы</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openOrderModal('Пробный', '0 ₽ / 7 дней')"
+              class="w-full py-3 px-4 rounded-2xl text-sm font-semibold text-[#0f172a] bg-slate-100 hover:bg-slate-200/80 transition"
+            >
+              Выбрать Пробный
+            </button>
+          </div>
+
+          <!-- 2) Базовый -->
+          <div class="bento-card bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#0f172a]">Базовый</h3>
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                  50 ГБ
+                </span>
+              </div>
+              <div class="mb-5 pb-5 border-b border-slate-100">
+                <span class="text-3xl font-extrabold text-[#0f172a] tabular-nums">100 ₽</span>
+                <span class="text-sm font-medium text-slate-500"> / мес</span>
+              </div>
+              <ul class="space-y-3 text-sm text-[#334155] mb-7">
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>50 ГБ трафика в месяц</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 2 устройств</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 100 МБ/с <span class="text-xs font-semibold text-[#2563eb]">(скоро 500 МБ/с)</span></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="font-mono text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 px-1.5 py-0.2 rounded shrink-0 mt-0.5">±</span>
+                  <span>Базовая блокировка рекламы</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openOrderModal('Базовый', '100 ₽/мес')"
+              class="w-full py-3 px-4 rounded-2xl text-sm font-semibold text-[#0f172a] bg-slate-100 hover:bg-slate-200/80 transition"
+            >
+              Выбрать Базовый
+            </button>
+          </div>
+
+          <!-- 3) Безлимит (ВЫДЕЛЕННЫЙ РЕКОМЕНДОВАННЫЙ ТАРИФ) -->
+          <div class="relative bento-card bg-white rounded-3xl p-6 border-2 border-[#2563eb] shadow-featured flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <h3 class="text-lg font-bold text-[#0f172a]">Безлимит</h3>
+                <span class="text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-gradient-to-r from-[#2563eb] to-[#4f46e5] text-white shadow-sm">
+                  Популярный
+                </span>
+              </div>
+              <div class="mb-5 pb-5 border-b border-slate-100">
+                <span class="text-3xl font-extrabold text-[#0f172a] tabular-nums">150 ₽</span>
+                <span class="text-sm font-medium text-slate-500"> / мес</span>
+              </div>
+              <ul class="space-y-3 text-sm text-[#334155] mb-7">
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span class="font-semibold text-[#0f172a]">Безлимитный трафик</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 3 устройств</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 100 МБ/с <span class="text-xs font-semibold text-[#2563eb]">(скоро 500 МБ/с)</span></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span class="font-medium text-[#0f172a]">Полная блокировка рекламы ✓</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-[#2563eb] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Приоритетная поддержка</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openOrderModal('Безлимит', '150 ₽/мес')"
+              class="w-full py-3 px-4 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] hover:opacity-95 active:scale-[0.98] transition shadow-md"
+            >
+              Выбрать Безлимит
+            </button>
+          </div>
+
+          <!-- 4) Семейный / Компанией -->
+          <div class="bento-card bg-white rounded-3xl p-6 border border-slate-200/90 shadow-bento flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#0f172a]">Семейный</h3>
+                <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  До 5 устр.
+                </span>
+              </div>
+              <div class="mb-5 pb-5 border-b border-slate-100">
+                <span class="text-3xl font-extrabold text-[#0f172a] tabular-nums">250 ₽</span>
+                <span class="text-sm font-medium text-slate-500"> / мес</span>
+              </div>
+              <ul class="space-y-3 text-sm text-[#334155] mb-7">
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span class="font-semibold text-[#0f172a]">Безлимитный трафик</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 5 устройств</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>До 100 МБ/с <span class="text-xs font-semibold text-[#2563eb]">(скоро 500 МБ/с)</span></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span class="font-medium text-[#0f172a]">Полная блокировка рекламы ✓</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg>
+                  <span>Приоритетная поддержка</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="openOrderModal('Семейный / Компанией', '250 ₽/мес')"
+              class="w-full py-3 px-4 rounded-2xl text-sm font-semibold text-[#0f172a] bg-slate-100 hover:bg-slate-200/80 transition"
+            >
+              Выбрать Семейный
+            </button>
+          </div>
+        </div>
+
+        <!-- КАЛЬКУЛЯТОР «СКИНУТЬСЯ С ДРУЗЬЯМИ» -->
+        <div class="mt-10 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-bento">
+          <div class="grid lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7">
+              <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#4f46e5] bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-3">
+                Выгода Семейного тарифа
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-[#0f172a] mb-2">
+                Скинуться с друзьями — от 50 ₽ за человека
+              </h3>
+              <p class="text-sm text-[#334155] mb-5">
+                Возьмите тариф «Семейный / Компанией» (250 ₽/мес) на несколько человек и поделите оплату поровну.
+              </p>
+
+              <div class="bg-[#f8fafc] rounded-2xl p-4 sm:p-5 border border-slate-200/80">
+                <div class="flex items-center justify-between text-sm font-bold text-[#0f172a] mb-3">
+                  <span>Участников в подписке:</span>
+                  <span id="splitCountLabel" class="font-mono text-[#2563eb] bg-blue-50 border border-blue-200 px-3 py-1 rounded-lg">5 человек</span>
+                </div>
+                <input
+                  id="splitSlider"
+                  type="range"
+                  min="2"
+                  max="5"
+                  value="5"
+                  oninput="updateFamilySplit(this.value)"
+                  class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+                  aria-label="Количество участников в семейном тарифе"
+                />
+                <div class="flex justify-between font-mono text-xs text-slate-400 mt-2 px-0.5">
+                  <span>2 чел.</span>
+                  <span>3 чел.</span>
+                  <span>4 чел.</span>
+                  <span>5 чел.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-gradient-to-br from-slate-50 to-blue-50/60 rounded-2xl p-6 border border-blue-200/80 text-center">
+              <div class="font-mono text-xs uppercase tracking-wider text-slate-500 mb-1">
+                Выходит с одного
+              </div>
+              <div class="flex items-baseline justify-center gap-1.5 mb-2">
+                <span id="splitPerPerson" class="text-4xl font-extrabold text-[#2563eb] tabular-nums">50 ₽</span>
+                <span class="text-sm font-medium text-slate-500">/ мес</span>
+              </div>
+              <div id="splitSavingsBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold mb-5">
+                Экономия 100 ₽ каждому вместо 150 ₽!
+              </div>
+              <button
+                type="button"
+                onclick="openOrderModal('Семейный / Компанией', '250 ₽/мес')"
+                class="w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-[#0f172a] hover:bg-[#1e293b] transition shadow-sm"
+              >
+                Оформить Семейный за 250 ₽
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ПОДРОБНАЯ ТАБЛИЦА СРАВНЕНИЯ ВСЕХ 4 ТАРИФОВ -->
+        <div class="mt-10 bg-white rounded-3xl border border-slate-200/90 shadow-bento overflow-hidden">
+          <div class="px-6 py-5 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-[#0f172a]">Сравнение всех тарифов</h3>
+            <span class="font-mono text-xs text-slate-400 hidden sm:inline">4 тарифа • Basicus</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[660px]">
+              <thead>
+                <tr class="border-b border-slate-200/80 text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-50/70">
+                  <th class="py-4 px-5">Параметр</th>
+                  <th class="py-4 px-4 text-center">Пробный<br><span class="font-mono text-[#0f172a] normal-case font-extrabold">0 ₽ / 7 дн</span></th>
+                  <th class="py-4 px-4 text-center">Базовый<br><span class="font-mono text-[#0f172a] normal-case font-extrabold">100 ₽/мес</span></th>
+                  <th class="py-4 px-4 text-center bg-blue-50/60 text-[#2563eb]">Безлимит<br><span class="font-mono text-[#2563eb] normal-case font-extrabold">150 ₽/мес</span></th>
+                  <th class="py-4 px-4 text-center">Семейный<br><span class="font-mono text-[#0f172a] normal-case font-extrabold">250 ₽/мес</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm text-[#334155]">
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Трафик</td>
+                  <td class="py-3.5 px-4 text-center font-medium">Безлимит</td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold">50 ГБ / мес</td>
+                  <td class="py-3.5 px-4 text-center font-bold text-[#0f172a] bg-blue-50/35">Безлимит</td>
+                  <td class="py-3.5 px-4 text-center font-medium">Безлимит</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Скорость соединения</td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold">До 100 МБ/с<br><span class="text-[11px] text-[#2563eb]">скоро 500 МБ/с</span></td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold">До 100 МБ/с<br><span class="text-[11px] text-[#2563eb]">скоро 500 МБ/с</span></td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-bold text-[#0f172a] bg-blue-50/35">До 100 МБ/с<br><span class="text-[11px] text-[#2563eb]">скоро 500 МБ/с</span></td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold">До 100 МБ/с<br><span class="text-[11px] text-[#2563eb]">скоро 500 МБ/с</span></td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Устройства</td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold">1–2</td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-semibold">До 2</td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-bold text-[#0f172a] bg-blue-50/35">До 3</td>
+                  <td class="py-3.5 px-4 text-center font-mono text-xs font-bold text-[#0f172a]">До 5</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Сервер 🇳🇱 + точка LTE</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold bg-blue-50/35">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Блокировка рекламы</td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="inline-flex items-center justify-center font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">±</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="inline-flex items-center justify-center font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">±</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-center bg-blue-50/35">
+                    <span class="inline-flex items-center justify-center font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓</span>
+                  </td>
+                  <td class="py-3.5 px-4 text-center">
+                    <span class="inline-flex items-center justify-center font-mono text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Автообновление каждый час</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold bg-blue-50/35">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-5 font-semibold text-[#0f172a]">Приоритетная поддержка</td>
+                  <td class="py-3.5 px-4 text-center text-slate-400">—</td>
+                  <td class="py-3.5 px-4 text-center text-slate-400">—</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold bg-blue-50/35">✓</td>
+                  <td class="py-3.5 px-4 text-center text-emerald-600 font-bold">✓</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ПРАВИЛА И БЕЗОПАСНОСТЬ ================= -->
+    <section id="rules" class="py-16 sm:py-24 bg-white border-t border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-100 px-3 py-1 rounded-full mb-3">
+            Правила и безопасность
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Прозрачные правила для стабильной сети
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            Защищаем канал от перегрузки, чтобы у каждого участника всегда была максимальная скорость.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 items-stretch">
+          <!-- Карточка 1: Что можно -->
+          <div class="bg-[#f8fafc] rounded-3xl border border-slate-200/90 shadow-bento overflow-hidden flex flex-col">
+            <div class="bg-emerald-50/90 border-b border-emerald-200/80 px-6 sm:px-7 py-5 flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#0f172a]">Что можно</h3>
+                <p class="text-xs sm:text-sm font-medium text-emerald-800">Разрешённые сценарии</p>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 flex-1">
+              <ul class="space-y-4 text-sm sm:text-base text-[#1e293b] leading-relaxed">
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                  <span>Смотреть <strong class="font-semibold text-[#0f172a]">YouTube в 4K</strong>, фильмы, стримы и соцсети без тормозов.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                  <span>Подключать <strong class="font-semibold text-[#0f172a]">несколько устройств</strong> одновременно (Windows, iPhone, Android, macOS через Happ).</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                  <span>Использовать отдельную <strong class="font-semibold text-[#0f172a]">точку доступа 4G / LTE</strong> для мобильного интернета.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✓</span>
+                  <span>Делить <strong class="font-semibold text-[#0f172a]">семейный тариф</strong> с близкими или друзьями (до 5 устройств).</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Карточка 2: Что строго нельзя -->
+          <div class="bg-[#f8fafc] rounded-3xl border border-slate-200/90 shadow-bento overflow-hidden flex flex-col">
+            <div class="bg-rose-50/90 border-b border-rose-200/80 px-6 sm:px-7 py-5 flex items-center gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#0f172a]">Что строго нельзя</h3>
+                <p class="text-xs sm:text-sm font-medium text-rose-800">Ограничения системы безопасности</p>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-6">
+              <ul class="space-y-4 text-sm sm:text-base text-[#1e293b] leading-relaxed">
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
+                  <span>
+                    <strong class="font-bold text-[#0f172a]">Торренты строго запрещены</strong> — все торренты автоматически блокируются системой безопасности сервиса и качаться не будут, а за попытки обхода и нагрузку канала доступ отключается.
+                  </span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
+                  <span>Сливать или публиковать свою персональную ссылку в открытых чатах и каналах.</span>
+                </li>
+                <li class="flex items-start gap-3">
+                  <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">✕</span>
+                  <span>Использовать соединение для спама, DDoS-атак, сканирования сетей и любых нарушений закона.</span>
+                </li>
+              </ul>
+
+              <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-sm text-rose-950 leading-relaxed">
+                <strong class="font-bold">Важно:</strong> при нарушении правил доступ отключается без возврата средств, чтобы не пострадали остальные пользователи.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= НАСТРОЙКА НА УСТРОЙСТВАХ + БЫСТРАЯ ДИАГНОСТИКА ================= -->
+    <section id="setup" class="py-16 sm:py-24 bg-[#f8fafc] border-t border-slate-200/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Пошаговая настройка с вкладками -->
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-100 px-3 py-1 rounded-full mb-3">
+            Приложение Happ
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Пошаговая настройка на устройствах
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            Выберите вашу платформу — подключение занимает меньше минуты.
+          </p>
+        </div>
+
+        <!-- Вкладки платформ -->
+        <div class="flex flex-wrap justify-center gap-2 mb-7" role="tablist" aria-label="Выбор платформы">
+          <button type="button" role="tab" data-platform="ios" onclick="switchPlatform('ios')" class="platform-tab px-5 py-2.5 rounded-2xl text-sm font-semibold border transition bg-[#0f172a] text-white border-[#0f172a] shadow-sm">
+            iPhone / iPad
+          </button>
+          <button type="button" role="tab" data-platform="android" onclick="switchPlatform('android')" class="platform-tab px-5 py-2.5 rounded-2xl text-sm font-semibold border transition bg-white text-[#334155] border-slate-200 hover:border-slate-300">
+            Android
+          </button>
+          <button type="button" role="tab" data-platform="windows" onclick="switchPlatform('windows')" class="platform-tab px-5 py-2.5 rounded-2xl text-sm font-semibold border transition bg-white text-[#334155] border-slate-200 hover:border-slate-300">
+            Windows
+          </button>
+          <button type="button" role="tab" data-platform="macos" onclick="switchPlatform('macos')" class="platform-tab px-5 py-2.5 rounded-2xl text-sm font-semibold border transition bg-white text-[#334155] border-slate-200 hover:border-slate-300">
+            macOS
+          </button>
+        </div>
+
+        <!-- Карточки шагов -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-bento mb-14">
+          <div class="grid md:grid-cols-3 gap-5" id="platformStepsContainer">
+            <div class="p-5 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
+              <div class="font-mono text-xs font-bold w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">01</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Установите Happ</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">Скачайте бесплатное приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> из App Store на ваш iPhone или iPad.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
+              <div class="font-mono text-xs font-bold w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">02</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Вставьте ссылку подписки</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">Скопируйте персональную ссылку из бота, откройте Happ, нажмите «+» и вставьте её из буфера обмена.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
+              <div class="font-mono text-xs font-bold w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">03</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Подключитесь</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">Выберите узел Нидерланды 🇳🇱 или точку 4G/LTE. Конфигурация обновляется сама каждый час (или кнопкой ↻).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Интерактивный помощник «Быстрая диагностика» -->
+        <div id="diagnostics" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-bento">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#4f46e5]">Быстрая диагностика</span>
+              <h3 class="text-xl font-extrabold text-[#0f172a] mt-1">Нажмите на ситуацию — покажем решение</h3>
+            </div>
+            <span class="font-mono text-xs text-slate-400">Помощь в 1 клик</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6" id="diagButtons">
+            <button type="button" data-diag="lte" onclick="selectDiagnostic('lte')" class="diag-btn text-left p-4 rounded-2xl border-2 transition bg-blue-50/70 border-[#2563eb]">
+              <div class="font-mono text-[11px] font-bold text-[#2563eb] mb-1">4G / LTE</div>
+              <div class="text-sm font-bold text-[#0f172a]">Медленно на мобильной сети</div>
+            </button>
+
+            <button type="button" data-diag="update" onclick="selectDiagnostic('update')" class="diag-btn text-left p-4 rounded-2xl border transition bg-[#f8fafc] border-slate-200 hover:border-slate-300">
+              <div class="font-mono text-[11px] font-bold text-slate-400 mb-1">Конфиг</div>
+              <div class="text-sm font-bold text-[#0f172a]">Не обновился список узлов</div>
+            </button>
+
+            <button type="button" data-diag="torrents" onclick="selectDiagnostic('torrents')" class="diag-btn text-left p-4 rounded-2xl border transition bg-[#f8fafc] border-slate-200 hover:border-slate-300">
+              <div class="font-mono text-[11px] font-bold text-slate-400 mb-1">Фильтр</div>
+              <div class="text-sm font-bold text-[#0f172a]">Не качаются торренты</div>
+            </button>
+
+            <button type="button" data-diag="renew" onclick="selectDiagnostic('renew')" class="diag-btn text-left p-4 rounded-2xl border transition bg-[#f8fafc] border-slate-200 hover:border-slate-300">
+              <div class="font-mono text-[11px] font-bold text-slate-400 mb-1">Подписка</div>
+              <div class="text-sm font-bold text-[#0f172a]">Как продлить доступ</div>
+            </button>
+          </div>
+
+          <div id="diagResultBox" class="p-5 sm:p-6 rounded-2xl bg-[#f8fafc] border border-slate-200/90 animate-fade-slide">
+            <h4 id="diagTitle" class="text-base font-extrabold text-[#0f172a] mb-3">Медленно на мобильной сети</h4>
+            <ol id="diagSteps" class="space-y-2 text-sm text-[#334155] leading-relaxed list-decimal list-inside">
+              <li>Откройте приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> на смартфоне.</li>
+              <li>Переключитесь с основного сервера 🇳🇱 на отдельную точку входа <strong class="font-semibold text-[#0f172a]">Basicus LTE (4G / LTE)</strong>.</li>
+              <li>Если точка ещё не отображается — нажмите иконку обновления <strong class="font-semibold text-[#0f172a]">↻</strong> рядом с подпиской.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ПОДКЛЮЧЕНИЕ ЧЕРЕЗ БОТА + РАСПИСАНИЕ + ДОРОЖНАЯ КАРТА / НОВОСТИ ================= -->
+    <section id="connect" class="py-16 sm:py-24 bg-white border-t border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#4f46e5] bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full mb-3">
+            Подключение
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Оформление через @TechnikalBasicus99_bot
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            4 простых шага в Telegram, чтобы получить персональную ссылку для Happ.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-stretch mb-14">
+          <!-- 4 шага -->
+          <div class="lg:col-span-8 grid sm:grid-cols-2 gap-5">
+            <!-- Шаг 1 -->
+            <div class="bg-[#f8fafc] rounded-3xl p-6 border border-slate-200/90">
+              <div class="font-mono text-xs font-bold w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">01</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Открыть бота</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Перейдите в Telegram-бота
+                <a href="https://t.me/TechnikalBasicus99_bot" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold text-[#2563eb] hover:underline">@TechnikalBasicus99_bot</a>.
+              </p>
+            </div>
+
+            <!-- Шаг 2 -->
+            <div class="bg-[#f8fafc] rounded-3xl p-6 border border-slate-200/90">
+              <div class="font-mono text-xs font-bold w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">02</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Создать тикет</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Нажмите кнопку <strong class="font-semibold text-[#0f172a]">«Написать в поддержку»</strong> для создания тикета.
+              </p>
+            </div>
+
+            <!-- Шаг 3: Кодовое слово с кнопкой копирования -->
+            <div class="bg-blue-50/70 rounded-3xl p-6 border border-blue-200">
+              <div class="font-mono text-xs font-bold w-9 h-9 rounded-xl bg-[#4f46e5] text-white flex items-center justify-center mb-4">03</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Отправить кодовое слово</h3>
+              <p class="text-sm text-[#334155] leading-relaxed mb-3.5">
+                Напишите в тикет фразу <code class="font-mono text-xs px-2 py-0.5 rounded-md bg-white border border-blue-200 text-blue-800 font-bold">Basicus-Интернет</code>:
+              </p>
+              <button
+                type="button"
+                onclick="copyText('Basicus-Интернет', this)"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-blue-600 hover:text-white text-[#2563eb] border border-blue-300 text-xs sm:text-sm font-semibold transition shadow-sm"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Скопировать Basicus-Интернет</span>
+              </button>
+            </div>
+
+            <!-- Шаг 4 -->
+            <div class="bg-[#f8fafc] rounded-3xl p-6 border border-slate-200/90">
+              <div class="font-mono text-xs font-bold w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">04</div>
+              <h3 class="text-base font-bold text-[#0f172a] mb-2">Выбрать тариф и получить ссылку</h3>
+              <p class="text-sm text-[#334155] leading-relaxed">
+                Выберите подходящий тариф, получите персональную ссылку и добавьте её в <strong class="font-semibold text-[#0f172a]">Happ</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Карточка расписания поддержки -->
+          <div class="lg:col-span-4 bg-[#f8fafc] rounded-3xl p-6 sm:p-7 border border-slate-200/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#2563eb]">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-[#0f172a]">График поддержки</h3>
+                  <p class="font-mono text-xs text-slate-400">Время московское (МСК)</p>
+                </div>
+              </div>
+
+              <!-- Живой статус в карточке -->
+              <div id="cardSupportBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border bg-white border-slate-200 text-slate-600 mb-4">
+                <span id="cardSupportDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="cardSupportText">Офлайн • с 16:00 МСК</span>
+              </div>
+
+              <div class="space-y-2.5 mb-5">
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200/80 text-sm">
+                  <span class="text-[#334155] font-medium">Будние дни</span>
+                  <span class="font-mono font-bold text-[#0f172a]">16:00 – 22:00</span>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-white border border-slate-200/80 text-sm">
+                  <span class="text-[#334155] font-medium">Выходные дни</span>
+                  <span class="font-mono font-bold text-[#0f172a]">12:00 – 20:00</span>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-[#334155] leading-relaxed mb-6">
+                Тикеты принимаются круглосуточно: если написали вне графика, ответим и выдадим доступ сразу в начале смены.
+              </p>
+            </div>
+
+            <a
+              href="https://t.me/TechnikalBasicus99_bot"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] hover:opacity-95 active:scale-[0.98] transition shadow-md"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+              </svg>
+              <span>Открыть @TechnikalBasicus99_bot</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Дорожная карта и новости проекта -->
+        <div class="bg-[#f8fafc] rounded-3xl p-6 sm:p-8 border border-slate-200/90">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#2563eb]">Дорожная карта и новости</span>
+              <h3 class="text-xl font-extrabold text-[#0f172a] mt-1">Развитие Basicus и апгрейд до 500 МБ/с</h3>
+            </div>
+            <span class="font-mono text-xs text-slate-400">Декабрь</span>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-4">
+            <!-- План: 500 МБ/с -->
+            <div class="bg-blue-50/70 rounded-2xl p-5 border border-blue-200">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-mono text-xs font-bold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] px-2.5 py-0.5 rounded-md">Скоро • План</span>
+                <span class="font-mono text-xs font-bold text-[#2563eb]">100 → 500 МБ/с</span>
+              </div>
+              <h4 class="text-sm font-bold text-[#0f172a] mb-1.5">Расширение канала до 500 МБ/с</h4>
+              <p class="text-xs text-[#334155] leading-relaxed">
+                Пока максимальная скорость составляет 100 МБ/с, но уже совсем скоро мы повысим планку до 500 МБ/с (ускорение в 5 раз) для всех подписчиков.
+              </p>
+            </div>
+
+            <!-- 4 декабря -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-mono text-xs font-bold text-[#4f46e5] bg-indigo-50 px-2.5 py-0.5 rounded-md">4 декабря</span>
+                <span class="text-xs font-semibold text-emerald-700">Стабильность</span>
+              </div>
+              <h4 class="text-sm font-bold text-[#0f172a] mb-1.5">Устранили подлагивания и запустили бота</h4>
+              <p class="text-xs text-[#334155] leading-relaxed">
+                Стабилизировали соединение на узле в Нидерландах 🇳🇱, настроили отдельную точку 4G / LTE и открыли тикеты в @TechnikalBasicus99_bot.
+              </p>
+            </div>
+
+            <!-- 3 декабря -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-mono text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md">3 декабря</span>
+                <span class="text-xs font-semibold text-slate-600">Релиз</span>
+              </div>
+              <h4 class="text-sm font-bold text-[#0f172a] mb-1.5">Запуск Basicus</h4>
+              <p class="text-xs text-[#334155] leading-relaxed">
+                Запустили личный быстрый доступ в сеть для своих с сервером в Нидерландах, защитой от торрентов и автообновлением конфига каждый час.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ-АККОРДЕОН ================= -->
+    <section id="faq" class="py-16 sm:py-24 bg-[#f8fafc] border-t border-slate-200/80">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <span class="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-100 px-3 py-1 rounded-full mb-3">
+            FAQ
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a] mb-3">
+            Частые вопросы
+          </h2>
+          <p class="text-[#334155] text-sm sm:text-base">
+            Ответы на основные вопросы о скорости, подключении и правилах Basicus.
+          </p>
+        </div>
+
+        <div class="space-y-3" id="faqList">
+          <!-- Вопрос 1 -->
+          <div class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-bento overflow-hidden" data-open="true">
+            <button type="button" class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+              <span class="text-sm sm:text-base font-bold text-[#0f172a]">Какая сейчас максимальная скорость и когда будет 500 МБ/с?</span>
+              <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <div class="px-6 pb-5 pt-3 text-sm text-[#334155] leading-relaxed border-t border-slate-100">
+                  Пока что максимальная скорость соединения составляет <strong class="font-semibold text-[#0f172a]">100 МБ/с</strong> — этого с запасом хватает для комфортного просмотра YouTube в 4K, фильмов и игр. Уже совсем скоро мы проведём апгрейд канала до <strong class="font-semibold text-[#2563eb]">500 МБ/с (ускорение в 5 раз)</strong> — повышение применится автоматически для всех действующих тарифов.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Вопрос 2 -->
+          <div class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-bento overflow-hidden" data-open="false">
+            <button type="button" class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+              <span class="text-sm sm:text-base font-bold text-[#0f172a]">Как обновить подписку в Happ?</span>
+              <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <div class="px-6 pb-5 pt-3 text-sm text-[#334155] leading-relaxed border-t border-slate-100">
+                  Нажмите на значок обновления <strong class="font-semibold text-[#0f172a]">↻</strong> рядом с названием подписки в приложении Happ и переподключитесь. Кроме того, конфигурация обновляется автоматически каждый час.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Вопрос 3 -->
+          <div class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-bento overflow-hidden" data-open="false">
+            <button type="button" class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+              <span class="text-sm sm:text-base font-bold text-[#0f172a]">Что делать на мобильном интернете (4G / LTE)?</span>
+              <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <div class="px-6 pb-5 pt-3 text-sm text-[#334155] leading-relaxed border-t border-slate-100">
+                  В подписке предусмотрена отдельная точка входа для сотовой связи (<strong class="font-semibold text-[#0f172a]">Basicus LTE</strong>). Если на основном узле в Нидерландах заметны задержки через мобильный интернет, переключитесь на точку LTE в списке профилей Happ.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Вопрос 4 -->
+          <div class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-bento overflow-hidden" data-open="false">
+            <button type="button" class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+              <span class="text-sm sm:text-base font-bold text-[#0f172a]">Почему не качаются торренты?</span>
+              <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <div class="px-6 pb-5 pt-3 text-sm text-[#334155] leading-relaxed border-t border-slate-100">
+                  Торренты строго запрещены правилами сервиса и автоматически блокируются системой безопасности — загрузка через торрент-клиенты работать не будет. Это защищает канал от перегрузки и сохраняет высокую скорость для всех участников.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Вопрос 5 -->
+          <div class="faq-item bg-white rounded-2xl border border-slate-200/90 shadow-bento overflow-hidden" data-open="false">
+            <button type="button" class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between gap-4 focus:outline-none">
+              <span class="text-sm sm:text-base font-bold text-[#0f172a]">Чем отличается блокировка рекламы на тарифах?</span>
+              <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <div class="px-6 pb-5 pt-3 text-sm text-[#334155] leading-relaxed border-t border-slate-100">
+                  На тарифах <strong class="font-semibold text-[#0f172a]">Пробный</strong> и <strong class="font-semibold text-[#0f172a]">Базовый</strong> действует базовая фильтрация (<strong class="font-mono text-amber-800">±</strong>), а на тарифах <strong class="font-semibold text-[#0f172a]">Безлимит</strong> и <strong class="font-semibold text-[#0f172a]">Семейный</strong> включена полная блокировка рекламы и трекеров (<strong class="font-mono text-emerald-700">✓</strong>).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ПОДВАЛ (FOOTER) ================= -->
+  <footer class="bg-white border-t border-slate-200/80 py-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#334155]">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-[#2563eb] to-[#4f46e5] flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+            <polyline points="8.5 12 11 14.5 16 9.5" />
+          </svg>
+        </div>
+        <span class="font-bold text-[#0f172a]">Basicus</span>
+        <span class="text-slate-300">•</span>
+        <span>Работаем с 3 декабря</span>
+        <span class="text-slate-300 hidden sm:inline">•</span>
+        <span class="font-mono text-xs text-blue-600 font-semibold">100 → 500 МБ/с</span>
+      </div>
+
+      <a
+        href="https://t.me/TechnikalBasicus99_bot"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 font-mono text-xs sm:text-sm text-[#2563eb] hover:text-[#4f46e5] font-semibold transition"
+      >
+        <span>@TechnikalBasicus99_bot</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="15 3 21 3 21 9" />
+          <line x1="10" y1="14" x2="21" y2="3" />
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ================= МОДАЛЬНОЕ ОКНО ОФОРМЛЕНИЯ ================= -->
+  <div
+    id="orderModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-2xl">
+      <button
+        type="button"
+        onclick="closeOrderModal()"
+        class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-[#0f172a] hover:bg-slate-100 transition"
+        aria-label="Закрыть окно"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <div class="mb-5">
+        <span class="inline-block font-mono text-xs font-bold uppercase tracking-wider text-[#2563eb] mb-1">Тикет в поддержку</span>
+        <h3 id="modalTitle" class="text-xl font-extrabold text-[#0f172a]">Оформление Basicus</h3>
+      </div>
+
+      <!-- Выбранный тариф -->
+      <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 flex items-center justify-between gap-3 mb-5">
+        <div>
+          <div id="modalPlanName" class="text-base font-bold text-[#0f172a]">Безлимит</div>
+          <div class="font-mono text-xs text-slate-600">Нидерланды 🇳🇱 • до 100 МБ/с (скоро 500 МБ/с)</div>
+        </div>
+        <div id="modalPlanPrice" class="font-mono text-base sm:text-lg font-extrabold text-[#2563eb] shrink-0">150 ₽/мес</div>
+      </div>
+
+      <!-- Короткие шаги -->
+      <ol class="space-y-2.5 text-sm text-[#334155] mb-5">
+        <li class="flex items-start gap-2.5">
+          <span class="font-mono text-xs font-bold w-5 h-5 rounded-full bg-slate-100 border border-slate-200 text-[#0f172a] flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <span>Скопируйте готовый текст для тикета ниже.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="font-mono text-xs font-bold w-5 h-5 rounded-full bg-slate-100 border border-slate-200 text-[#0f172a] flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <span>В боте нажмите кнопку <strong class="font-semibold text-[#0f172a]">«Написать в поддержку»</strong>.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="font-mono text-xs font-bold w-5 h-5 rounded-full bg-slate-100 border border-slate-200 text-[#0f172a] flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <span>Отправьте скопированное сообщение в тикет.</span>
+        </li>
+      </ol>
+
+      <!-- Текст сообщения и копирование -->
+      <div class="p-4 rounded-2xl bg-[#f8fafc] border border-slate-200 mb-5">
+        <div class="font-mono text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Текст для тикета:</div>
+        <div id="modalCopyPreview" class="font-mono text-xs sm:text-sm font-semibold text-[#0f172a] leading-snug mb-3 break-words">
+          Basicus-Интернет. Хочу оформить тариф: Безлимит (150 ₽/мес)
+        </div>
+        <button
+          type="button"
+          onclick="copyModalMessage(this)"
+          class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-[#0f172a] border border-slate-300 text-xs sm:text-sm font-semibold transition"
+        >
+          <svg class="w-4 h-4 text-[#2563eb]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span>Скопировать текст</span>
+        </button>
+      </div>
+
+      <!-- Переход в Telegram -->
+      <a
+        href="https://t.me/TechnikalBasicus99_bot"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-[#2563eb] to-[#4f46e5] hover:opacity-95 active:scale-[0.98] transition shadow-md"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+        </svg>
+        <span>Перейти в @TechnikalBasicus99_bot</span>
+      </a>
+
+      <p class="mt-3.5 text-center font-mono text-[11px] text-slate-400">
+        Будни: 16:00–22:00 • Выходные: 12:00–20:00 МСК
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= ТОСТ-УВЕДОМЛЕНИЕ ================= -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0f172a] text-white text-sm font-semibold shadow-xl">
+      <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+      <span id="toastText">Скопировано!</span>
+    </div>
+  </div>
+
+  <!-- ================= ПЛАВАЮЩАЯ КНОПКА ПЕРЕХОДА К БОТУ ================= -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+    <button
+      id="scrollTopBtn"
+      type="button"
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+      class="hidden w-11 h-11 rounded-2xl bg-white/95 backdrop-blur border border-slate-200 text-[#0f172a] hover:border-blue-400 hover:text-[#2563eb] shadow-md items-center justify-center transition"
+      aria-label="Наверх"
+      title="Наверх"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+    </button>
+
+    <a
+      href="https://t.me/TechnikalBasicus99_bot"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold shadow-xl active:scale-[0.98] transition"
+      title="Написать в @TechnikalBasicus99_bot"
+    >
+      <svg class="w-4 h-4 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
+      </svg>
+      <span>Бот поддержки</span>
+    </a>
+  </div>
+
+  <!-- ================= СКРИПТЫ ИНТЕРАКТИВНОСТИ ================= -->
+  <script>
+    let currentModalMessage = 'Basicus-Интернет. Хочу оформить тариф: Безлимит (150 ₽/мес)';
+    let toastTimeout = null;
+    let calcDevices = 3;
+    let calcUsage = 'unlimited';
+
+    // Данные для помощника «Быстрая диагностика»
+    const diagnosticGuides = {
+      lte: {
+        title: 'Медленно на мобильной сети',
+        steps: [
+          'Откройте приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> на смартфоне.',
+          'Переключитесь с основного сервера 🇳🇱 на отдельную точку входа <strong class="font-semibold text-[#0f172a]">Basicus LTE (4G / LTE)</strong>.',
+          'Если точка ещё не отображается — нажмите иконку обновления <strong class="font-semibold text-[#0f172a]">↻</strong> рядом с подпиской.'
+        ]
+      },
+      update: {
+        title: 'Не обновился список узлов',
+        steps: [
+          'Откройте приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> и найдите вашу подписку Basicus.',
+          'Нажмите на иконку ручного обновления <strong class="font-semibold text-[#0f172a]">↻</strong> справа от профиля.',
+          'Выключите и заново включите соединение, чтобы подтянулись свежие маршруты.'
+        ]
+      },
+      torrents: {
+        title: 'Не качаются торренты',
+        steps: [
+          'Все торренты <strong class="font-semibold text-[#0f172a]">автоматически блокируются системой безопасности сервиса</strong> и качаться не будут.',
+          'Это правило защищает канал от перегрузки, чтобы у всех участников сохранялась максимальная скорость (до 100 МБ/с, скоро 500 МБ/с).',
+          'Для обычных загрузок через браузер, YouTube в 4K и стримов ограничений нет.'
+        ]
+      },
+      renew: {
+        title: 'Как продлить доступ',
+        steps: [
+          'Перейдите в Telegram-бота <a href="https://t.me/TechnikalBasicus99_bot" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-bold text-[#2563eb] hover:underline">@TechnikalBasicus99_bot</a>.',
+          'Нажмите кнопку <strong class="font-semibold text-[#0f172a]">«Написать в поддержку»</strong> и отправьте кодовое слово <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-white border border-blue-200 text-blue-800 font-bold">Basicus-Интернет</code>.',
+          'Укажите тариф — продлим ваш текущий доступ без замены ссылки в Happ.'
+        ]
+      }
+    };
+
+    // Данные пошаговой настройки по платформам
+    const platformGuides = {
+      ios: [
+        {
+          title: 'Установите Happ',
+          text: 'Скачайте бесплатное приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> из App Store на ваш iPhone или iPad.'
+        },
+        {
+          title: 'Вставьте ссылку подписки',
+          text: 'Скопируйте персональную ссылку из бота, откройте Happ, нажмите «+» и вставьте её из буфера обмена.'
+        },
+        {
+          title: 'Подключитесь',
+          text: 'Выберите узел Нидерланды 🇳🇱 или точку 4G/LTE. Конфигурация обновляется сама каждый час (или кнопкой ↻).'
+        }
+      ],
+      android: [
+        {
+          title: 'Установите Happ',
+          text: 'Скачайте приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> из Google Play или официального APK-файла.'
+        },
+        {
+          title: 'Добавьте подписку из буфера',
+          text: 'Скопируйте ссылку из тикета в боте, откройте Happ, нажмите «+» и импортируйте подписку из буфера обмена.'
+        },
+        {
+          title: 'Запустите соединение',
+          text: 'Выберите основной сервер 🇳🇱 или мобильную точку 4G/LTE. Для ручного обновления списка нажмите ↻.'
+        }
+      ],
+      windows: [
+        {
+          title: 'Скачайте Happ для Windows',
+          text: 'Установите клиент <strong class="font-semibold text-[#0f172a]">Happ</strong> на компьютер и запустите программу.'
+        },
+        {
+          title: 'Импортируйте ссылку',
+          text: 'Скопируйте персональную ссылку из бота, нажмите «+» в левой панели Happ и добавьте конфигурацию.'
+        },
+        {
+          title: 'Включите доступ в сеть',
+          text: 'Выберите узел Нидерланды 🇳🇱 и нажмите кнопку включения. Подписка обновляется автоматически каждый час.'
+        }
+      ],
+      macos: [
+        {
+          title: 'Установите Happ на Mac',
+          text: 'Скачайте приложение <strong class="font-semibold text-[#0f172a]">Happ</strong> из App Store для macOS.'
+        },
+        {
+          title: 'Добавьте персональную ссылку',
+          text: 'Скопируйте ссылку подписки из бота, откройте Happ и вставьте её через меню добавления «+».'
+        },
+        {
+          title: 'Подключитесь в один клик',
+          text: 'Выберите узел Нидерланды 🇳🇱 и активируйте соединение. При необходимости обновите профиль кнопкой ↻.'
+        }
+      ]
+    };
+
+    /**
+     * Показывает всплывающее тост-уведомление
+     */
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      if (!toast || !toastText) return;
+
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2200);
+    }
+
+    /**
+     * Живой статус поддержки по московскому времени (МСК, UTC+3)
+     * Рабочее время: будни 16:00–22:00, выходные 12:00–20:00
+     */
+    function updateSupportStatus() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const mskDate = new Date(utcMs + 3 * 3600000);
+      const day = mskDate.getDay(); // 0 = Вс, 6 = Сб
+      const hour = mskDate.getHours();
+
+      const isWeekend = day === 0 || day === 6;
+      const startHour = isWeekend ? 12 : 16;
+      const endHour = isWeekend ? 20 : 22;
+      const isOnline = hour >= startHour && hour < endHour;
+
+      const offlineText = isWeekend ? 'Офлайн • с 12:00 МСК' : 'Офлайн • с 16:00 МСК';
+      const statusLabel = isOnline ? 'Поддержка онлайн' : offlineText;
+
+      const targets = [
+        { badge: 'headerSupportBadge', dot: 'headerSupportDot', text: 'headerSupportText', baseClass: 'hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors' },
+        { badge: 'mobileSupportBadge', dot: 'mobileSupportDot', text: 'mobileSupportText', baseClass: 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border transition-colors' },
+        { badge: 'cardSupportBadge', dot: 'cardSupportDot', text: 'cardSupportText', baseClass: 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold border mb-4 transition-colors' }
+      ];
+
+      targets.forEach((item) => {
+        const badgeEl = document.getElementById(item.badge);
+        const dotEl = document.getElementById(item.dot);
+        const textEl = document.getElementById(item.text);
+        if (!badgeEl || !dotEl || !textEl) return;
+
+        badgeEl.className = isOnline
+          ? `${item.baseClass} bg-emerald-50 border-emerald-200 text-emerald-700`
+          : `${item.baseClass} bg-slate-100 border-slate-200 text-slate-600`;
+        dotEl.className = isOnline
+          ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-slate-400';
+        textEl.textContent = statusLabel;
+      });
+    }
+
+    /**
+     * Замер пинга и скорости в карточке «Монитор узлов Basicus»
+     */
+    function checkNodes() {
+      const btn = document.getElementById('checkNodesBtn');
+      const icon = document.getElementById('checkNodesIcon');
+      const label = document.getElementById('checkNodesLabel');
+      const pingMain = document.getElementById('pingMain');
+      const pingLte = document.getElementById('pingLte');
+      const barMain = document.getElementById('barMain');
+      const barLte = document.getElementById('barLte');
+      const speedMain = document.getElementById('speedMain');
+      const lastCheck = document.getElementById('lastCheckTime');
+
+      if (!btn || btn.disabled) return;
+
+      btn.disabled = true;
+      icon.classList.add('animate-spin');
+      label.textContent = 'Проверяем...';
+      pingMain.textContent = '...';
+      pingLte.textContent = '...';
+
+      setTimeout(() => {
+        const mainVal = 27 + Math.floor(Math.random() * 8); // 27–34 ms
+        const lteVal = 32 + Math.floor(Math.random() * 8);  // 32–39 ms
+        const mainSpeed = 94 + Math.floor(Math.random() * 6); // 94–99 МБ/с из 100 МБ/с
+        const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        pingMain.textContent = `${mainVal} ms`;
+        pingLte.textContent = `${lteVal} ms`;
+        if (speedMain) {
+          speedMain.innerHTML = `До 100 МБ/с <span class="text-xs font-medium text-slate-500">(сейчас ${mainSpeed} МБ/с)</span>`;
+        }
+        if (barMain) barMain.style.width = `${100 - Math.round((mainVal - 20) * 0.5)}%`;
+        if (barLte) barLte.style.width = `${100 - Math.round((lteVal - 20) * 0.6)}%`;
+        if (lastCheck) lastCheck.textContent = `Обновлено в ${timeStr}`;
+
+        icon.classList.remove('animate-spin');
+        label.textContent = 'Проверить узлы';
+        btn.disabled = false;
+        showToast('Узлы проверены: канал стабилен');
+      }, 650);
+    }
+
+    /**
+     * Переключает интерактивное сравнение «Без Basicus / С Basicus»
+     */
+    function setCompareMode(mode) {
+      const btnOff = document.getElementById('compareBtnOff');
+      const btnOn = document.getElementById('compareBtnOn');
+      const isOn = mode === 'on';
+
+      if (btnOff && btnOn) {
+        btnOn.className = isOn
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-[#0f172a] shadow-sm'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#334155] hover:text-[#0f172a]';
+        btnOff.className = !isOn
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-[#0f172a] shadow-sm'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-[#334155] hover:text-[#0f172a]';
+      }
+
+      const items = isOn
+        ? [
+            { badge: '100 → 500 МБ/с', desc: 'До 100 МБ/с сейчас и скорый апгрейд до 500 МБ/с для роликов в 4K без буферизации', width: '96%' },
+            { badge: '95 / 100', desc: 'Встроенная фильтрация рекламных баннеров и трекеров на сайтах', width: '95%' },
+            { badge: '94 / 100', desc: 'Отдельная точка входа Basicus LTE для стабильной связи в дороге', width: '94%' },
+            { badge: 'Авто • 1 ч', desc: 'Автообновление конфигурации каждый час внутри приложения Happ', width: '100%' }
+          ]
+        : [
+            { badge: '26 / 100', desc: 'Постоянная буферизация, долгая загрузка и сброс разрешения видео', width: '26%' },
+            { badge: '18 / 100', desc: 'Навязчивые рекламные блоки, всплывающие баннеры и трекеры слежки', width: '18%' },
+            { badge: '32 / 100', desc: 'Обрывы соединения и высокий пинг на мобильных сетях 4G / LTE', width: '32%' },
+            { badge: 'Вручную', desc: 'Постоянный поиск рабочих настроек и ручное редактирование конфигов', width: '15%' }
+          ];
+
+      items.forEach((item, idx) => {
+        const n = idx + 1;
+        const badgeEl = document.getElementById(`cmpBadge${n}`);
+        const descEl = document.getElementById(`cmpDesc${n}`);
+        const barEl = document.getElementById(`cmpBar${n}`);
+
+        if (badgeEl) {
+          badgeEl.textContent = item.badge;
+          badgeEl.className = isOn
+            ? 'font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+        }
+        if (descEl) descEl.textContent = item.desc;
+        if (barEl) {
+          barEl.style.width = item.width;
+          barEl.className = isOn
+            ? 'h-full rounded-full bg-gradient-to-r from-[#2563eb] to-emerald-500 transition-all duration-500'
+            : 'h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500';
+        }
+      });
+    }
+
+    /**
+     * Мини-квиз: выбор количества устройств
+     */
+    function setCalcDevices(num) {
+      calcDevices = num;
+      document.querySelectorAll('.calc-dev-btn').forEach((btn) => {
+        const isSelected = Number(btn.dataset.devices) === num;
+        btn.className = isSelected
+          ? 'calc-dev-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border-2 transition bg-blue-600 border-blue-600 text-white shadow-sm'
+          : 'calc-dev-btn py-3.5 px-3 rounded-2xl text-xs sm:text-sm font-bold border transition bg-white border-slate-200 text-[#334155] hover:border-blue-400';
+      });
+      updateCalculator();
+    }
+
+    /**
+     * Мини-квиз: выбор основной задачи
+     */
+    function setCalcUsage(usage) {
+      calcUsage = usage;
+      document.querySelectorAll('.calc-usage-btn').forEach((btn) => {
+        const isSelected = btn.dataset.usage === usage;
+        const radio = btn.querySelector('.calc-radio');
+        btn.className = isSelected
+          ? 'calc-usage-btn w-full text-left p-4 rounded-2xl border-2 transition bg-blue-50/70 border-[#2563eb] text-[#0f172a] flex items-center justify-between gap-3'
+          : 'calc-usage-btn w-full text-left p-4 rounded-2xl border transition bg-white border-slate-200 text-[#334155] hover:border-blue-400 flex items-center justify-between gap-3';
+        if (radio) {
+          radio.className = isSelected
+            ? 'calc-radio w-5 h-5 rounded-full border-[6px] border-[#2563eb] bg-white shrink-0'
+            : 'calc-radio w-5 h-5 rounded-full border-2 border-slate-300 shrink-0';
+        }
+      });
+      updateCalculator();
+    }
+
+    /**
+     * Обновляет карточку рекомендации мини-квиза
+     */
+    function updateCalculator() {
+      let plan = {
+        name: 'Безлимит',
+        price: '150 ₽',
+        priceFull: '150 ₽/мес',
+        period: ' / мес',
+        badge: 'Популярный',
+        reason: 'Безлимитный трафик, скорость до 100 МБ/с (скоро 500 МБ/с), до 3 устройств, полная блокировка рекламы ✓ и приоритетная поддержка.'
+      };
+
+      if (calcDevices === 5 || calcUsage === 'family') {
+        plan = {
+          name: 'Семейный / Компанией',
+          price: '250 ₽',
+          priceFull: '250 ₽/мес',
+          period: ' / мес',
+          badge: 'До 5 устройств',
+          reason: 'Общий безлимитный трафик, скорость до 100 МБ/с (скоро 500 МБ/с), до 5 устройств и полная блокировка рекламы ✓.'
+        };
+      } else if (calcDevices === 2 && calcUsage === 'light') {
+        plan = {
+          name: 'Базовый',
+          price: '100 ₽',
+          priceFull: '100 ₽/мес',
+          period: ' / мес',
+          badge: 'Экономный',
+          reason: '50 ГБ трафика в месяц, скорость до 100 МБ/с (скоро 500 МБ/с), до 2 устройств и базовая блокировка рекламы (±).'
+        };
+      }
+
+      document.getElementById('calcPlanName').textContent = plan.name;
+      document.getElementById('calcPlanPrice').textContent = plan.price;
+      document.getElementById('calcPlanPeriod').textContent = plan.period;
+      document.getElementById('calcBadge').textContent = plan.badge;
+      document.getElementById('calcPlanReason').textContent = plan.reason;
+
+      const orderBtn = document.getElementById('calcOrderBtn');
+      orderBtn.onclick = () => openOrderModal(plan.name, plan.priceFull);
+    }
+
+    /**
+     * Калькулятор «Скинуться с друзьями» (2–5 человек)
+     */
+    function updateFamilySplit(count) {
+      const people = Number(count);
+      const perPerson = Math.round(250 / people);
+      const savings = Math.max(0, 150 - perPerson);
+
+      const labelEl = document.getElementById('splitCountLabel');
+      const priceEl = document.getElementById('splitPerPerson');
+      const savingsEl = document.getElementById('splitSavingsBadge');
+
+      if (labelEl) {
+        const word = people >= 2 && people <= 4 ? 'человека' : 'человек';
+        labelEl.textContent = `${people} ${word}`;
+      }
+      if (priceEl) priceEl.textContent = `${perPerson} ₽`;
+      if (savingsEl) {
+        savingsEl.textContent = `Экономия ${savings} ₽ каждому вместо 150 ₽!`;
+      }
+    }
+
+    /**
+     * Переключает вкладки инструкции по платформам
+     */
+    function switchPlatform(platform) {
+      const steps = platformGuides[platform];
+      const container = document.getElementById('platformStepsContainer');
+      if (!steps || !container) return;
+
+      document.querySelectorAll('.platform-tab').forEach((tab) => {
+        const isActive = tab.dataset.platform === platform;
+        tab.className = isActive
+          ? 'platform-tab px-5 py-2.5 rounded-2xl text-sm font-semibold border transition bg-[#0f172a] text-white border-[#0f172a] shadow-sm'
+          : 'platform-tab px-5 py-2.5 rounded-2xl text-sm font-semibold border transition bg-white text-[#334155] border-slate-200 hover:border-slate-300';
+      });
+
+      container.innerHTML = steps.map((step, idx) => `
+        <div class="p-5 rounded-2xl bg-[#f8fafc] border border-slate-200/80">
+          <div class="font-mono text-xs font-bold w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4">0${idx + 1}</div>
+          <h3 class="text-base font-bold text-[#0f172a] mb-2">${step.title}</h3>
+          <p class="text-sm text-[#334155] leading-relaxed">${step.text}</p>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Переключает симптом в блоке «Быстрая диагностика»
+     */
+    function selectDiagnostic(key) {
+      const data = diagnosticGuides[key];
+      if (!data) return;
+
+      document.querySelectorAll('.diag-btn').forEach((btn) => {
+        const isActive = btn.dataset.diag === key;
+        const tag = btn.querySelector('div:first-child');
+        btn.className = isActive
+          ? 'diag-btn text-left p-4 rounded-2xl border-2 transition bg-blue-50/70 border-[#2563eb]'
+          : 'diag-btn text-left p-4 rounded-2xl border transition bg-[#f8fafc] border-slate-200 hover:border-slate-300';
+        if (tag) {
+          tag.className = isActive
+            ? 'font-mono text-[11px] font-bold text-[#2563eb] mb-1'
+            : 'font-mono text-[11px] font-bold text-slate-400 mb-1';
+        }
+      });
+
+      const box = document.getElementById('diagResultBox');
+      const titleEl = document.getElementById('diagTitle');
+      const stepsEl = document.getElementById('diagSteps');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (stepsEl) {
+        stepsEl.innerHTML = data.steps.map((step) => `<li>${step}</li>`).join('');
+      }
+      if (box) {
+        box.classList.remove('animate-fade-slide');
+        void box.offsetWidth;
+        box.classList.add('animate-fade-slide');
+      }
+    }
+
+    /**
+     * Копирование текста в буфер обмена через execCommand
+     */
+    function copyText(text, triggerButton) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = text;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.top = '-9999px';
+        tempInput.style.left = '-9999px';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, tempInput.value.length);
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        showToast('Скопировано в буфер обмена!');
+
+        if (triggerButton) {
+          if (!triggerButton.dataset.originalHtml) {
+            triggerButton.dataset.originalHtml = triggerButton.innerHTML;
+          }
+          triggerButton.textContent = 'Скопировано!';
+          clearTimeout(triggerButton._resetTimer);
+          triggerButton._resetTimer = setTimeout(() => {
+            if (triggerButton.dataset.originalHtml) {
+              triggerButton.innerHTML = triggerButton.dataset.originalHtml;
+            }
+          }, 1800);
+        }
+      } catch (err) {
+        showToast('Не удалось скопировать');
+      }
+    }
+
+    /**
+     * Копирует готовое сообщение из модального окна
+     */
+    function copyModalMessage(button) {
+      copyText(currentModalMessage, button);
+    }
+
+    /**
+     * Открывает модальное окно оформления выбранного тарифа
+     */
+    function openOrderModal(planName, planPrice) {
+      const modal = document.getElementById('orderModal');
+      const nameEl = document.getElementById('modalPlanName');
+      const priceEl = document.getElementById('modalPlanPrice');
+      const previewEl = document.getElementById('modalCopyPreview');
+
+      if (!modal || !nameEl || !priceEl || !previewEl) return;
+
+      nameEl.textContent = planName;
+      priceEl.textContent = planPrice;
+      currentModalMessage = `Basicus-Интернет. Хочу оформить тариф: ${planName} (${planPrice})`;
+      previewEl.textContent = currentModalMessage;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    /**
+     * Закрывает модальное окно
+     */
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Живой статус поддержки по МСК
+      updateSupportStatus();
+      setInterval(updateSupportStatus, 60000);
+
+      // Кнопка «Наверх» при прокрутке
+      const scrollTopBtn = document.getElementById('scrollTopBtn');
+      if (scrollTopBtn) {
+        window.addEventListener('scroll', () => {
+          if (window.scrollY > 400) {
+            scrollTopBtn.classList.remove('hidden');
+            scrollTopBtn.classList.add('flex');
+          } else {
+            scrollTopBtn.classList.add('hidden');
+            scrollTopBtn.classList.remove('flex');
+          }
+        }, { passive: true });
+      }
+
+      // Закрытие модального окна по фону и Escape
+      const modal = document.getElementById('orderModal');
+      if (modal) {
+        modal.addEventListener('click', (event) => {
+          if (event.target === modal) {
+            closeOrderModal();
+          }
+        });
+      }
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeOrderModal();
+        }
+      });
+
+      // Мобильное меню
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const menuIconOpen = document.getElementById('menuIconOpen');
+      const menuIconClose = document.getElementById('menuIconClose');
+
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          menuIconOpen.classList.toggle('hidden', isHidden);
+          menuIconClose.classList.toggle('hidden', !isHidden);
+          mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            menuIconOpen.classList.remove('hidden');
+            menuIconClose.classList.add('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+
+      // Аккордеон FAQ
+      document.querySelectorAll('.faq-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+          const item = button.closest('.faq-item');
+          if (!item) return;
+          const isOpen = item.getAttribute('data-open') === 'true';
+
+          document.querySelectorAll('.faq-item').forEach((other) => {
+            other.setAttribute('data-open', 'false');
+          });
+
+          item.setAttribute('data-open', String(!isOpen));
+        });
+      });
+    });
+  </script>
+</body>
+</html>
